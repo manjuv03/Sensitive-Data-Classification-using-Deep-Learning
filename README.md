@@ -8,6 +8,8 @@ Manju Swaroop V, Sanchith S, Sukrutha G, Shaila S G, Monish L, Rajesh T M (Dayan
 
 Paper: [ICRTC 2023, Springer](https://link.springer.com/chapter/10.1007/978-981-97-1724-8_34)
 
+Article: [Can a small CNN tell that a photo shows a passport? 97% on 100 unseen images](https://medium.com/@manjuswaroop03/can-a-small-cnn-tell-that-a-photo-shows-a-passport-97-on-100-unseen-images-cc00443aacd1) (Medium)
+
 ## Overview
 
 This project trains a convolutional neural network (CNN) to decide whether an image contains sensitive information, such as an ID card, a credit card or a bank passbook, or is an ordinary photo. A model like this can flag images before they are shared, so personal details are not exposed by mistake.
