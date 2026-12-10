@@ -54,11 +54,11 @@ Each block shows a layer's output: the square's width is the spatial size and th
 
 ## Notebook
 
-Open `Sensitive_Data_Classification.ipynb` in Google Colab, or run it locally from the repository root. With `TRAIN = False` (the default) it loads the trained model from `models/` and every cell runs in about a minute on a CPU. Set `TRAIN = True` to train from scratch, which takes about 10 minutes on a Colab GPU.
+Run `Sensitive_Data_Classification.ipynb` from the repository root. With `TRAIN = False` (the default) it loads the trained model from `models/` and every cell runs in about a minute on a CPU. Set `TRAIN = True` to train from scratch, which takes about 10 minutes on a GPU.
 
 | Section | Content |
 | --- | --- |
-| 1. Setup | Finds the dataset in this repository (clones it on Colab) |
+| 1. Setup | Finds the dataset in this repository |
 | 2. Sample data | 4 × 4 grid of training images from both classes |
 | 3. Model | 4 convolution + max-pooling blocks (32, 64, 128, 256 filters), a 512-unit dense layer and a sigmoid output; 6,811,969 parameters |
 | 4. Training | Images resized to 150 × 150 and scaled to [0, 1]; training images augmented with rotation, shifts, shear, zoom and flips; binary cross-entropy with Adam; up to 500 epochs, stopped once training accuracy passes 98% |
@@ -66,7 +66,7 @@ Open `Sensitive_Data_Classification.ipynb` in Google Colab, or run it locally fr
 | 6. Baselines | Logistic regression, KNN and SVM on the same images |
 | 7. CNN + LSTM | The paper's sequential model: the dense layers replaced by an LSTM that reads the 7 × 7 feature grid row by row |
 | 8. Grad-CAM | Heatmaps of the regions that push an image towards Sensitive |
-| 9. Your own images | Upload up to ten pictures on Colab (or use `training_set/`) and label each one |
+| 9. Your own images | Labels up to ten pictures from `training_set/` or your own folder |
 | 10. Export | Writes `figures/metrics.json` for the website and can convert the model to TensorFlow.js |
 
 Libraries: TensorFlow / Keras, scikit-learn, NumPy, pandas, Matplotlib, seaborn.
