@@ -43,6 +43,15 @@ The repository has three parts:
 
 **Sensitive** images cover Aadhaar cards (64), credit cards (59), driving licences (44), bank passbooks (30), ID cards (28), number plates (23), PAN cards (14), SSN cards (12), computer screens (10), documents (9), passports and visas (6) and one barcode. **Non-sensitive** images are everyday photos from the COCO 2014 training set.
 
+## Model architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/fig_architecture_dark.png">
+  <img alt="CNN architecture: a 150 × 150 × 3 input, four convolution and pooling blocks down to 7 × 7 × 256, then flatten, a 512-unit dense layer and a sigmoid output" src="figures/fig_architecture_light.png">
+</picture>
+
+Each block shows a layer's output: the square's width is the spatial size and the number below it is the count of feature maps. The four convolution blocks extract features; the flatten, dense and sigmoid layers make the decision. The model has 6,811,969 parameters.
+
 ## Notebook
 
 Open `Sensitive_Data_Classification.ipynb` in Google Colab, or run it locally from the repository root. With `TRAIN = False` (the default) it loads the trained model from `models/` and every cell runs in about a minute on a CPU. Set `TRAIN = True` to train from scratch, which takes about 10 minutes on a Colab GPU.
