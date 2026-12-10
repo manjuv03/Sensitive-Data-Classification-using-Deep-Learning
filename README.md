@@ -23,7 +23,6 @@ The repository has three parts:
 | Path | Content |
 | --- | --- |
 | `Sensitive_Data_Classification.ipynb` | Main notebook: data, model, training, evaluation, baselines, CNN + LSTM, Grad-CAM, predictions and export |
-| `Sensitive-data.ipynb` | An earlier run of the original notebook |
 | `models/` | Trained CNN (`sensitive_cnn.keras`), its training log (`history.json`) and the CNN + LSTM head |
 | `dataset/` | Training and validation images, one folder per class |
 | `training_set/` | 32 extra images used to test the trained model |
