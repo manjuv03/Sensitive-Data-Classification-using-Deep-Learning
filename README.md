@@ -66,7 +66,7 @@ Run `Sensitive_Data_Classification.ipynb` from the repository root. With `TRAIN 
 | 6. Baselines | Logistic regression, KNN and SVM on the same images |
 | 7. CNN + LSTM | The paper's sequential model: the dense layers replaced by an LSTM that reads the 7 × 7 feature grid row by row |
 | 8. Grad-CAM | Heatmaps of the regions that push an image towards Sensitive |
-| 9. Your own images | Labels up to ten pictures from `training_set/` or your own folder |
+| 9. Label new images | Labels the first 12 pictures in `training_set/` |
 | 10. Export | Writes `figures/metrics.json` for the website and can convert the model to TensorFlow.js |
 
 Libraries: TensorFlow / Keras, scikit-learn, NumPy, pandas, Matplotlib, seaborn.
