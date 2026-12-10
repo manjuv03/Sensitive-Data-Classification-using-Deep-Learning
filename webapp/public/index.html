@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eef2ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1a22" media="(prefers-color-scheme: dark)">
   <title>Sensitivity Checker · Sensitive Data Classification</title>
   <meta name="description" content="Check whether a picture shows an ID card, bank card or other personal document before you share it. A deep learning model runs in your browser; nothing is uploaded.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -57,7 +60,7 @@
 
           <!-- Working state -->
           <div class="working" id="working" hidden>
-            <div class="working-thumb"><img id="working-img" alt=""></div>
+            <div class="working-thumb"><img id="working-img" alt=""><span class="scan" aria-hidden="true"></span></div>
             <div>
               <p class="working-count" id="working-count" aria-live="polite"></p>
               <ol class="steps" id="steps" aria-live="polite">
@@ -157,9 +160,23 @@
       <h2 id="model-title">The image model</h2>
       <p class="section-lede">A sequential convolutional network: four convolution and pooling blocks shrink the picture while learning more features, then a dense layer makes the decision. It has 6,811,969 parameters.</p>
       <figure class="arch">
-        <div class="arch-row" id="arch" role="img" aria-label="Layer sizes from a 150 by 150 by 3 input down to a single output"></div>
+        <div class="arch-scroll">
+          <div class="arch-row" id="arch" role="img" aria-label="Layer sizes from a 150 by 150 by 3 input down to a single output"></div>
+          <div class="arch-groups" id="arch-groups" aria-hidden="true"></div>
+        </div>
         <figcaption>Each block shows a layer's output. The square's width is the spatial size; the number below it is the count of feature maps.</figcaption>
       </figure>
+      <div class="gallery-head">
+        <h3>What the model looks at</h3>
+        <p class="body-2">Grad-CAM shades the parts of a picture that raised its score. On specimen documents the model looks at the printed fields, photos and machine-readable lines rather than the card's edges or background. Hover over or tap a picture to see it without the shading.</p>
+      </div>
+      <ul class="gallery" id="gallery">
+        <li><button type="button" class="peek" aria-pressed="false" aria-label="Specimen passport, show without heatmap"><img src="assets/gallery/passport-specimen-heat.jpg" alt="Specimen passport with heatmap" loading="lazy"><img class="orig" src="assets/gallery/passport-specimen.jpg" alt="" loading="lazy"></button><p><span>Passport specimen</span><b>1.00</b></p></li>
+        <li><button type="button" class="peek" aria-pressed="false" aria-label="Sample Georgia licence, show without heatmap"><img src="assets/gallery/licence-georgia-sample-heat.jpg" alt="Sample Georgia driving licence with heatmap" loading="lazy"><img class="orig" src="assets/gallery/licence-georgia-sample.jpg" alt="" loading="lazy"></button><p><span>Driving licence sample</span><b>1.00</b></p></li>
+        <li><button type="button" class="peek" aria-pressed="false" aria-label="Specimen residence permit, show without heatmap"><img src="assets/gallery/residence-permit-specimen-heat.jpg" alt="Specimen residence permit with heatmap" loading="lazy"><img class="orig" src="assets/gallery/residence-permit-specimen.jpg" alt="" loading="lazy"></button><p><span>Residence permit specimen</span><b>1.00</b></p></li>
+        <li><button type="button" class="peek" aria-pressed="false" aria-label="Sample Missouri ID card, show without heatmap"><img src="assets/gallery/id-missouri-sample-heat.jpg" alt="Sample Missouri ID card with heatmap" loading="lazy"><img class="orig" src="assets/gallery/id-missouri-sample.jpg" alt="" loading="lazy"></button><p><span>ID card sample</span><b>1.00</b></p></li>
+      </ul>
+
       <div class="two-col">
         <div>
           <h3>Training</h3>
@@ -229,7 +246,28 @@
 
         <div class="panel limits">
           <h3>Where it goes wrong</h3>
-          <p>Three of the 100 validation images were misclassified: a number plate (score 0.38) and a passport visa page (0.09) were missed, and a fisheye photo of a living room (0.83) was flagged. With only 600 training images, unusual angles and document types the model rarely saw are its weak spot, which is why the text checks run alongside it. The model also learned the difference between documents and everyday photos, so it flags any picture of printed text, such as a sign or a menu, as sensitive; the text checks next to the score show whether it holds any personal details. Treat a Not sensitive result as a second opinion, not a guarantee.</p>
+          <p>Three of the 100 validation pictures were misclassified. With only 600 training images, unusual angles and document types the model rarely saw are its weak spot, which is why the text checks run alongside it.</p>
+          <ul class="errors" id="errors">
+            <li>
+              <button type="button" class="peek" aria-pressed="false" aria-label="Number plate, show without heatmap"><img src="assets/gallery/err-number-plate-heat.jpg" alt="Car number plate with heatmap" loading="lazy"><img class="orig" src="assets/gallery/err-number-plate.jpg" alt="" loading="lazy"></button>
+              <p class="err-kind is-missed">Missed</p>
+              <p><span>Number plate</span><b>0.38</b></p>
+              <p class="err-note">Only 23 training images were number plates, and here the plate is a small part of the picture.</p>
+            </li>
+            <li>
+              <button type="button" class="peek" aria-pressed="false" aria-label="Passport and visa pages, show without heatmap"><img src="assets/gallery/err-passport-visa-heat.jpg" alt="Closed passport on open visa pages, with heatmap" loading="lazy"><img class="orig" src="assets/gallery/err-passport-visa.jpg" alt="" loading="lazy"></button>
+              <p class="err-kind is-missed">Missed</p>
+              <p><span>Passport and visa pages</span><b>0.09</b></p>
+              <p class="err-note">A closed passport cover probably looks too unlike the open, text-filled documents it trained on.</p>
+            </li>
+            <li>
+              <button type="button" class="peek" aria-pressed="false" aria-label="Fisheye photo of a living room, show without heatmap"><img src="assets/gallery/err-fisheye-room-heat.jpg" alt="Fisheye photo of a living room with heatmap" loading="lazy"><img class="orig" src="assets/gallery/err-fisheye-room.jpg" alt="" loading="lazy"></button>
+              <p class="err-kind is-flagged">False alarm</p>
+              <p><span>Fisheye photo of a room</span><b>0.83</b></p>
+              <p class="err-note">The round frame and warm, flat colours probably resemble a photographed card more than an everyday photo.</p>
+            </li>
+          </ul>
+          <p class="limits-foot">The model also learned the difference between documents and everyday photos, so it flags any picture of printed text, such as a sign or a menu. The text checks next to the score show whether it holds any personal details. Treat a Not sensitive result as a second opinion, not a guarantee.</p>
         </div>
       </div>
     </section>
@@ -242,6 +280,11 @@
         <p class="paper-authors">Manju Swaroop V, Sanchith S, Sukrutha G, Shaila S G, Monish L and Rajesh T M</p>
         <p class="paper-venue">Dayananda Sagar University, Bangalore. Presented at ICRTC 2023 and published by Springer.</p>
         <p class="paper-abstract">The paper trains a convolutional network to sort images of personal documents, such as passports, licences, licence plates, cheques and invoices, from ordinary photos. It compares the network with logistic regression, KNN and SVM classifiers, and with a sequential CNN&nbsp;+&nbsp;LSTM. The CNN reached 97.50% accuracy against 84.02% for the SVM. This site and the updated notebook build on that work with Grad-CAM heatmaps, text reading and pattern checks, and private, in-browser checking.</p>
+        <div class="cite">
+          <p class="cite-label" id="cite-label">Cite this paper</p>
+          <p class="cite-text" id="cite-text">Manju Swaroop V, Sanchith S, Sukrutha G, Shaila S G, Monish L, Rajesh T M. Sensitive Data Classification using Deep Network with Sequential Models: An Analysis of Performance and Comparative Study. ICRTC 2023. Springer. https://doi.org/10.1007/978-981-97-1724-8_34</p>
+          <button type="button" class="btn small" id="copy-cite" aria-describedby="cite-label">Copy citation</button>
+        </div>
         <div class="actions">
           <a class="btn primary" href="https://link.springer.com/chapter/10.1007/978-981-97-1724-8_34">Read the paper</a>
           <a class="btn" href="https://github.com/manjuv03/Sensitive-Data-Classification-using-Deep-Learning">View the code and data</a>
@@ -252,7 +295,20 @@
   </main>
 
   <footer class="foot">
-    <p>Sensitivity Checker by Manju Swaroop V. Built with TensorFlow.js and Tesseract.js. The checker can be wrong; check important pictures yourself before sharing.</p>
+    <div class="foot-inner">
+      <div class="foot-brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#mark"/></svg>
+        <div>
+          <p class="foot-name">Sensitivity Checker</p>
+          <p>By Manju Swaroop V. Built with TensorFlow.js and Tesseract.js. The checker can be wrong, so check important pictures yourself before sharing them.</p>
+        </div>
+      </div>
+      <nav class="foot-links" aria-label="Project links">
+        <a href="https://github.com/manjuv03/Sensitive-Data-Classification-using-Deep-Learning">Code and data</a>
+        <a href="https://colab.research.google.com/github/manjuv03/Sensitive-Data-Classification-using-Deep-Learning/blob/main/Sensitive_Data_Classification.ipynb">Notebook in Colab</a>
+        <a href="https://link.springer.com/chapter/10.1007/978-981-97-1724-8_34">Paper on Springer</a>
+      </nav>
+    </div>
   </footer>
 
   <div class="tooltip" id="tip" role="status" hidden></div>

@@ -105,6 +105,21 @@
       d.textContent = size ? `${size}×${size} · ${depth}` : `${depth} ${depth === '1' ? 'value' : 'values'}`;
       b.append(s, n, d); host.append(b);
     });
+    // Brackets naming the two halves of the network
+    const groups = document.getElementById('arch-groups');
+    const blocks = host.children;
+    const place = () => {
+      groups.innerHTML = '';
+      groups.style.width = host.scrollWidth + 'px';
+      [['Feature extraction: 4 convolution blocks', 1, 8], ['Classification', 9, 11]].forEach(([label, a, z]) => {
+        const g = document.createElement('div'); g.className = 'arch-group'; g.textContent = label;
+        const left = blocks[a].offsetLeft - host.offsetLeft, right = blocks[z].offsetLeft - host.offsetLeft + blocks[z].offsetWidth;
+        g.style.left = left + 'px'; g.style.width = (right - left) + 'px';
+        groups.append(g);
+      });
+    };
+    place();
+    document.fonts && document.fonts.ready.then(place);
   }
 
   // ---------- Dataset categories ----------
@@ -224,11 +239,43 @@
 
   arch();
   cats();
+
+  // Tap or press a heatmap picture to see it without the shading
+  document.querySelectorAll('.peek').forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', b.getAttribute('aria-label').replace(/show (without|with) heatmap$/, on ? 'show with heatmap' : 'show without heatmap'));
+  }));
+
+  // Copy the citation
+  const copy = document.getElementById('copy-cite');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('cite-text').textContent.trim());
+      copy.textContent = 'Citation copied';
+    } catch (e) {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('cite-text'));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      copy.textContent = 'Press Ctrl+C or Cmd+C to copy';
+    }
+    setTimeout(() => { copy.textContent = 'Copy citation'; }, 2500);
+  });
+
+  // Underline the section in view in the header
+  const links = [...document.querySelectorAll('.top nav a[href^="#"]')];
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((a) => a.classList.toggle('current', a.getAttribute('href') === '#' + e.target.id));
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach((a) => { const t = document.querySelector(a.getAttribute('href')); if (t) io.observe(t); });
   Promise.all([
     fetch('assets/data/history.json').then((r) => r.json()),
     fetch('assets/data/metrics.json').then((r) => r.json())
   ]).then(([hist, metrics]) => {
     curve(hist); roc(metrics); cm(metrics); scores(metrics);
+
   }).catch((e) => {
     console.error(e);
     document.getElementById('curve').innerHTML = '<p class="caveat">The results data could not load. Serve this folder over http to see the charts.</p>';
