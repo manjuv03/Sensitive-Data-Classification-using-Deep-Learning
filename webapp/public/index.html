@@ -1,82 +1,274 @@
-<!DOCTYPE  html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Sensitive Data Classification">
-    <title>Sensitivity Checker</title>
-    <link rel="icon" href="C:\Users\MANJU SWAROOP V\webapp\public\assets\images\weblogo.png">
-    <link rel="stylesheet" href="C:\Users\MANJU SWAROOP V\webapp\public\assets\style.css">
-    <script src="https://kit.fontawesome.com/a076d05399.js"></script>
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link rel=”stylesheet” href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <!-- TensorFlow JS and Tesseract -->
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs/dist/tf.min.js"></script>
-    <script src="https://unpkg.com/tesseract.js@v2.1.0/dist/tesseract.min.js"></script>
-  </head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sensitivity Checker · Sensitive Data Classification</title>
+  <meta name="description" content="Check whether a picture shows an ID card, bank card or other personal document before you share it. A deep learning model runs in your browser; nothing is uploaded.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
 <body>
-  <nav  class="navbar">
-    <div class="title"><a href="">Sensitivity Data Classification</a></div>
-      <div class="toggle-button">
-        <!-- <span class="bar"></span>
-        <span class="bar"></span>
-        <span class="bar"></span> -->
-      </div>
-  </div>
-  </nav>
-  
-  <div class="section">
-    <h1 id="header">Special Topic - 67</h1>
-  <div class="big-text">Classification of Image as Sensitive or Non-Sensitive</div>
-  <div class="steps">
-    <div class="single-step">
-      <img src="C:\Users\MANJU SWAROOP V\webapp\public\assets\images\\cameraicon.png" alt="Upload">
-      <div class="single-step-content">
-        <p class="main-title">SELECTING</p>
-        <p>Choose a picture from your device</p>
-      </div>
-    </div>
-    <div class="single-step">
-      <img src="C:\Users\MANJU SWAROOP V\webapp\public\assets\images\upload icon.png" alt="Upload">
-      <div class="single-step-content">
-      <p class="main-title">UPLOADING</p>
-      <p>Upload the picture to SENSITIVITY CHECKER</p>
-      </div>
-    </div>
-    <div class="single-step">
-      <img src="C:\Users\MANJU SWAROOP V\webapp\public\assets\images\detecticon.png" alt="Upload">
-      <div class="single-step-content">
-        <p class="main-title">DETECTION</p>
-        <p>Detect if image is Sensitive or Non-Sensitive</p>
-      </div>
-    </div>
-  </div>
+  <a class="skip" href="#checker">Skip to the checker</a>
 
-  <div class="main-container">
-    <button>Browse File</button>
-    <div class="drag-area">
-      <div class="icon"><i class="fas fa-cloud-upload-alt"></i></div>
-      <header>Upload your file here</header>
-      <input type="file" onchange="loadFile(event)" hidden>
-      <img src="#" id="output">
-    </div>
-  
-    <div id="progressStatus"> 
-      <div id="progressBar">1%</div> 
-    </div> 
-    <div class="classification non-sensitive main-title"><i class="fas fa-check-square"></i> Non-Sensitive</div>
-    <div class="classification sensitive main-title"><i class="fas fa-times-circle"></i> Sensitive</div>
-  </div>
-  </div>
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Sensitivity Checker, back to top">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#mark"/></svg>
+      <span>Sensitivity Checker</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#model">Model</a>
+      <a href="#results">Results</a>
+      <a href="#paper">Paper</a>
+      <a href="https://github.com/manjuv03/Sensitive-Data-Classification-using-Deep-Learning">Code</a>
+    </nav>
+  </header>
 
-<div class="firefly"></div>
-<div class="firefly"></div>
-<div class="firefly"></div>
-<div class="firefly"></div>
-<div class="firefly"></div>
-<div class="firefly"></div>
-<div class="firefly"></div>
+  <main id="top">
+    <!-- Hero with the live checker -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">Check a picture before you share&nbsp;it.</h1>
+        <p class="lede">Drop in a photo and a neural network tells you whether it shows an ID card, bank card, passport or other personal document. It also reads any text and points out card numbers, ID numbers and passport lines.</p>
+        <p class="private"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 3 4.5v5c0 4.2 3 7.6 7 9 4-1.4 7-4.8 7-9v-5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m6.8 10 2.3 2.3 4.2-4.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Everything runs in your browser. Your picture is never uploaded.</p>
+        <dl class="facts">
+          <div><dt>Validation accuracy</dt><dd>97%</dd></div>
+          <div><dt>Training images</dt><dd>600</dd></div>
+          <div><dt>Published</dt><dd>ICRTC 2023</dd></div>
+        </dl>
+      </div>
 
-<script src="C:\Users\MANJU SWAROOP V\webapp\public\assets\script.js"></script>
+      <div class="checker" id="checker">
+        <svg class="guilloche" aria-hidden="true" focusable="false"></svg>
+        <div class="checker-card">
+          <!-- Empty state -->
+          <div class="drop" id="drop" data-state="empty">
+            <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" multiple hidden>
+            <div class="drop-inner">
+              <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="11" width="34" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="21" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="m9 34 10-9 7 6 5-4 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+              <p class="drop-title">Drop pictures here</p>
+              <p class="drop-sub">or</p>
+              <button type="button" class="btn primary" id="choose">Choose pictures</button>
+              <p class="drop-note">Up to ten at a time. JPG, PNG, WebP or GIF, or paste from the clipboard.</p>
+            </div>
+          </div>
+
+          <!-- Working state -->
+          <div class="working" id="working" hidden>
+            <div class="working-thumb"><img id="working-img" alt=""></div>
+            <div>
+              <p class="working-count" id="working-count" aria-live="polite"></p>
+              <ol class="steps" id="steps" aria-live="polite">
+              <li data-step="load"><span class="tick" aria-hidden="true"></span>Loading the models<span class="pct"></span></li>
+              <li data-step="image"><span class="tick" aria-hidden="true"></span>Looking at the picture</li>
+              <li data-step="ocr"><span class="tick" aria-hidden="true"></span>Reading the text<span class="pct"></span></li>
+              <li data-step="text"><span class="tick" aria-hidden="true"></span>Checking the text</li>
+              </ol>
+            </div>
+          </div>
+
+          <!-- Result state -->
+          <div class="result" id="result" hidden>
+            <div class="batch" id="batch" hidden>
+              <p class="batch-sum" id="batch-sum"></p>
+              <ul class="batch-row" id="batch-row"></ul>
+            </div>
+            <div class="result-view">
+              <div class="canvas-wrap"><canvas id="view" aria-label="Your picture"></canvas></div>
+              <div class="seg" role="radiogroup" aria-label="Picture view">
+                <button type="button" role="radio" aria-checked="true" data-view="original">Original</button>
+                <button type="button" role="radio" aria-checked="false" data-view="heatmap">Heatmap</button>
+                <button type="button" role="radio" aria-checked="false" data-view="blurred">Details hidden</button>
+              </div>
+            </div>
+            <div class="result-body">
+              <p class="verdict" id="verdict" aria-live="polite"></p>
+              <p class="verdict-why" id="verdict-why"></p>
+              <ul class="signals" id="signals"></ul>
+              <div class="findings" id="findings"></div>
+              <details class="ocr" id="ocr-box">
+                <summary>Text found in the picture</summary>
+                <pre id="ocr-text"></pre>
+              </details>
+              <div class="actions">
+                <button type="button" class="btn primary" id="download">Download with details hidden</button>
+                <button type="button" class="btn" id="again">Check more pictures</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="error" id="error" role="alert" hidden></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="samples" aria-labelledby="samples-title">
+      <div class="samples-head">
+        <div>
+          <h2 id="samples-title" class="h-small">No picture to hand? Try one of these.</h2>
+          <p class="samples-note">The documents are specimen cards printed by their issuers with made-up details.</p>
+        </div>
+        <button type="button" class="btn" id="try-all">Check all ten</button>
+      </div>
+      <ul class="sample-row" id="samples">
+        <li><button type="button" data-src="assets/samples/passport-specimen.jpg"><img src="assets/samples/passport-specimen.jpg" alt="Specimen German passport" loading="lazy"></button></li>
+        <li><button type="button" data-src="assets/samples/licence-wisconsin-sample.jpg"><img src="assets/samples/licence-wisconsin-sample.jpg" alt="Sample Wisconsin driving licence" loading="lazy"></button></li>
+        <li><button type="button" data-src="assets/samples/giraffes.jpg"><img src="assets/samples/giraffes.jpg" alt="Giraffes in a field" loading="lazy"></button></li>
+        <li><button type="button" data-src="assets/samples/id-missouri-sample.jpg"><img src="assets/samples/id-missouri-sample.jpg" alt="Sample Missouri ID card" loading="lazy"></button></li>
+        <li><button type="button" data-src="assets/samples/dog.jpg"><img src="assets/samples/dog.jpg" alt="A dog on a lawn" loading="lazy"></button></li>
+        <li><button type="button" data-src="assets/samples/residence-permit-specimen.jpg"><img src="assets/samples/residence-permit-specimen.jpg" alt="Specimen German residence permit" loading="lazy"></button></li>
+        <li><button type="button" data-src="assets/samples/elephants.jpg"><img src="assets/samples/elephants.jpg" alt="Elephants under trees" loading="lazy"></button></li>
+        <li><button type="button" data-src="assets/samples/licence-georgia-sample.jpg"><img src="assets/samples/licence-georgia-sample.jpg" alt="Sample Georgia driving licence" loading="lazy"></button></li>
+        <li><button type="button" data-src="assets/samples/motorcycle.jpg"><img src="assets/samples/motorcycle.jpg" alt="A person riding a motorcycle" loading="lazy"></button></li>
+        <li><button type="button" data-src="assets/samples/zebra.jpg"><img src="assets/samples/zebra.jpg" alt="A zebra grazing" loading="lazy"></button></li>
+      </ul>
+    </section>
+
+    <!-- How it works -->
+    <section class="band" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">How it works</h2>
+        <p class="section-lede">Three independent checks look at each picture. If any one of them fires, the picture is marked Sensitive.</p>
+        <ol class="pipeline">
+          <li>
+            <h3>Read the picture locally</h3>
+            <p>The file is decoded inside this page. Nothing is sent to a server, so the check also works offline once the page has loaded.</p>
+          </li>
+          <li>
+            <h3>Score the image</h3>
+            <p>The picture is resized to 150&nbsp;×&nbsp;150 pixels and passed through the convolutional network from the paper. It outputs a score from 0 to 1; above 0.5 means Sensitive.</p>
+          </li>
+          <li>
+            <h3>Read and score the text</h3>
+            <p>Tesseract OCR reads any text. A text model scores the first 60 words, and pattern checks look for card numbers (with the Luhn checksum), Aadhaar and PAN numbers, US social security numbers and passport lines.</p>
+          </li>
+          <li>
+            <h3>Explain and protect</h3>
+            <p>A Grad-CAM heatmap shows which parts of the picture pushed the score up, and any risky text can be covered before you download a copy to share.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Model -->
+    <section class="wrap" id="model" aria-labelledby="model-title">
+      <h2 id="model-title">The image model</h2>
+      <p class="section-lede">A sequential convolutional network: four convolution and pooling blocks shrink the picture while learning more features, then a dense layer makes the decision. It has 6,811,969 parameters.</p>
+      <figure class="arch">
+        <div class="arch-row" id="arch" role="img" aria-label="Layer sizes from a 150 by 150 by 3 input down to a single output"></div>
+        <figcaption>Each block shows a layer's output. The square's width is the spatial size; the number below it is the count of feature maps.</figcaption>
+      </figure>
+      <div class="two-col">
+        <div>
+          <h3>Training</h3>
+          <ul class="plain">
+            <li>600 training images, half sensitive and half ordinary photos, and 100 more held back for validation.</li>
+            <li>Pixels scaled to 0–1, and each training image randomly rotated, shifted, sheared, zoomed and flipped so the model sees more variety.</li>
+            <li>Binary cross-entropy loss with the Adam optimiser, in batches of 30.</li>
+            <li>Training stopped once training accuracy passed 98%, at epoch 126 of a possible 500.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>The sequential variant</h3>
+          <p class="body-2">The paper also tests a sequential model. It keeps the four convolution blocks but swaps the dense layers for an LSTM, which reads the 7&nbsp;×&nbsp;7 grid of features one row at a time, top to bottom, much as text runs down a document. Its scores are in the comparison below.</p>
+        </div>
+        <div class="span-2">
+          <h3>What counts as sensitive</h3>
+          <div class="cats" id="cats" role="img" aria-label="Sensitive training images by type"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="band" id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <h2 id="results-title">Results</h2>
+        <p class="section-lede">Measured on the 100 validation images the model never trained on. All figures here come from the project notebook.</p>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3 id="curve-title">Accuracy per training epoch</h3>
+            <div class="seg small" role="radiogroup" aria-label="Measure">
+              <button type="button" role="radio" aria-checked="true" data-metric="acc">Accuracy</button>
+              <button type="button" role="radio" aria-checked="false" data-metric="loss">Loss</button>
+            </div>
+          </div>
+          <div class="legend" id="curve-legend"></div>
+          <div class="chart" id="curve"></div>
+          <p class="caveat">Validation accuracy per epoch is measured on 40 of the 100 validation images (8 batches of 5), so it moves in steps of 2.5 points.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel">
+            <h3>Confusion matrix</h3>
+            <div class="cm" id="cm"></div>
+          </div>
+          <div class="panel">
+            <h3>ROC curve</h3>
+            <div class="chart square" id="roc"></div>
+          </div>
+          <div class="panel">
+            <h3>Scores</h3>
+            <dl class="scores" id="scores"></dl>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Compared with other models</h3>
+          <p class="panel-note">The paper compares the network with the sequential CNN&nbsp;+&nbsp;LSTM and with classical classifiers. This table re-runs that comparison in the notebook on this repository's images. The classical models use 64&nbsp;×&nbsp;64 pixels reduced to 100 principal components as features.</p>
+          <div class="table-wrap">
+            <table class="compare" id="compare">
+              <thead><tr><th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th><th scope="col">ROC AUC</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="caveat">The paper reports 97.50% for the CNN and 84.02% for the SVM. In this re-run the classical models score higher than that, but both deep models still beat them on accuracy, recall, F1 and AUC: they miss 0 to 2 of the 50 sensitive pictures, against 6 for each classical model. The CNN&nbsp;+&nbsp;LSTM stopped training at its best validation loss, measured on these same 100 images, so its score is slightly optimistic; with 100 images, one point is one picture.</p>
+        </div>
+
+        <div class="panel limits">
+          <h3>Where it goes wrong</h3>
+          <p>Three of the 100 validation images were misclassified: a number plate (score 0.38) and a passport visa page (0.09) were missed, and a fisheye photo of a living room (0.83) was flagged. With only 600 training images, unusual angles and document types the model rarely saw are its weak spot, which is why the text checks run alongside it. The model also learned the difference between documents and everyday photos, so it flags any picture of printed text, such as a sign or a menu, as sensitive; the text checks next to the score show whether it holds any personal details. Treat a Not sensitive result as a second opinion, not a guarantee.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Paper -->
+    <section class="wrap paper" id="paper" aria-labelledby="paper-title">
+      <h2 id="paper-title">The paper</h2>
+      <article class="paper-card">
+        <p class="paper-name">Sensitive Data Classification using Deep Network with Sequential Models: An Analysis of Performance and Comparative Study</p>
+        <p class="paper-authors">Manju Swaroop V, Sanchith S, Sukrutha G, Shaila S G, Monish L and Rajesh T M</p>
+        <p class="paper-venue">Dayananda Sagar University, Bangalore. Presented at ICRTC 2023 and published by Springer.</p>
+        <p class="paper-abstract">The paper trains a convolutional network to sort images of personal documents, such as passports, licences, licence plates, cheques and invoices, from ordinary photos. It compares the network with logistic regression, KNN and SVM classifiers, and with a sequential CNN&nbsp;+&nbsp;LSTM. The CNN reached 97.50% accuracy against 84.02% for the SVM. This site and the updated notebook build on that work with Grad-CAM heatmaps, text reading and pattern checks, and private, in-browser checking.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://link.springer.com/chapter/10.1007/978-981-97-1724-8_34">Read the paper</a>
+          <a class="btn" href="https://github.com/manjuv03/Sensitive-Data-Classification-using-Deep-Learning">View the code and data</a>
+          <a class="btn" href="https://colab.research.google.com/github/manjuv03/Sensitive-Data-Classification-using-Deep-Learning/blob/main/Sensitive_Data_Classification.ipynb">Open the notebook in Colab</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Sensitivity Checker by Manju Swaroop V. Built with TensorFlow.js and Tesseract.js. The checker can be wrong; check important pictures yourself before sharing.</p>
+  </footer>
+
+  <div class="tooltip" id="tip" role="status" hidden></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 32 32">
+      <rect x="3" y="7" width="26" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="11" cy="15" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M6.5 22c1-2.4 2.6-3.4 4.5-3.4s3.5 1 4.5 3.4M18 13h7M18 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </symbol>
+  </svg>
+
+  <script src="vendor/tf.min.js"></script>
+  <script src="vendor/tesseract/tesseract.min.js"></script>
+  <script src="assets/js/patterns.js"></script>
+  <script src="assets/js/checker.js"></script>
+  <script src="assets/js/charts.js"></script>
 </body>
 </html>
